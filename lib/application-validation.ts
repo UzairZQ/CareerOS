@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isCalendarDate } from "@/lib/calendar-date";
 
 export const applicationStatusSchema = z.enum([
   "saved",
@@ -39,7 +40,7 @@ const optionalDate = z
   .transform((value) => value || null)
   .refine((value) => {
     if (!value) return true;
-    return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+    return isCalendarDate(value);
   }, "Use a valid date.");
 
 export const createApplicationSchema = z.object({

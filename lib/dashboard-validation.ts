@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isCalendarDate } from "@/lib/calendar-date";
 import { applicationStatusSchema } from "@/lib/application-validation";
 
 export const workAuthorizationSchema = z.enum([
@@ -39,11 +40,7 @@ const optionalDateSchema = z
   .string()
   .trim()
   .min(1, "Date is required.")
-  .refine(
-    (value) =>
-      /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)),
-    "Use a valid date.",
-  );
+  .refine(isCalendarDate, "Use a valid date.");
 
 const optionalUrlSchema = z
   .string()
