@@ -25,16 +25,17 @@ export function generateApplicationAssistantSuggestions({
   );
   const directEvidence = evidenceBacked.filter((item) => item.confidence === "direct");
   const bridgeEvidence = evidenceBacked.filter((item) => item.confidence === "bridge");
-  const evidenceBackedSkills = evidenceBacked.map((item) => item.skill);
-  const strongestSkills = [
+  const evidenceBackedSkills = uniqueSkills(evidenceBacked.map((item) => item.skill));
+  const strongestSkills = uniqueSkills([
     ...directEvidence.map((item) => item.skill),
     ...bridgeEvidence.map((item) => item.skill),
     ...evidenceBackedSkills,
-  ].filter((skill, index, list) => list.indexOf(skill) === index);
-  const missingRequired = requiredSkillNames.filter((skill) => !evidenceBackedSkills.includes(skill));
+  ]);
+  const backedKeys = new Set(evidenceBackedSkills.map(skillKey));
+  const missingRequired = requiredSkillNames.filter((skill) => !backedKeys.has(skillKey(skill)));
   const topSkillPhrase = strongestSkills.slice(0, 3).join(", ") || "documented project evidence";
-  const roleLabel = role || analysis.roleType;
-  const companyLabel = company || "this employer";
+  const roleLabel = role.trim() || analysis.roleType;
+  const companyLabel = company.trim() || "this employer";
 
   return {
     subtitle: strongestSkills.length
@@ -52,6 +53,23 @@ export function generateApplicationAssistantSuggestions({
       .map((skill) => `Do not make ${skill} CV-ready until an evidence item or proof link exists.`),
     evidenceBackedSkills,
   };
+}
+
+// Evidence rows are typed by hand, so "react" and "React " name the same skill.
+function skillKey(skill: string) {
+  return skill.trim().toLowerCase();
+}
+
+function uniqueSkills(skills: string[]) {
+  const seen = new Set<string>();
+  return skills
+    .map((skill) => skill.trim())
+    .filter((skill) => {
+      const key = skillKey(skill);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }
 
 function buildBulletAngles(
