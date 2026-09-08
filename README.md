@@ -6,6 +6,7 @@ It combines:
 
 - Supabase Auth and user profiles
 - Application tracking with editable source records, status, follow-ups, notes, and search
+- CSV export of the filtered application list, safe to open in spreadsheet apps
 - Germany-focused work-hour logging and allowance summaries
 - Deterministic job-description analysis
 - Local selectable-text PDF extraction for CV checks
