@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Save, Trash2 } from "lucide-react";
+import { Download, ExternalLink, Save, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
@@ -9,6 +9,7 @@ import {
   updateApplicationSchema,
   type UpdateApplicationRecordInput,
 } from "@/lib/application-validation";
+import { applicationsToCsv, exportFileName } from "@/lib/application-export";
 import { createClient } from "@/lib/supabase/browser";
 import {
   ApplicationRecordEditor,
@@ -241,9 +242,21 @@ export function ApplicationManagementPanel({
             Follow-ups, status, notes
           </h2>
         </div>
-        <span className="rounded-full border border-white/12 bg-[#171A1F]/58 px-4 py-2 font-mono text-xs text-white/72">
-          {applications.length} record{applications.length === 1 ? "" : "s"}
-        </span>
+        <div className="flex items-center gap-2">
+          {filteredApplications.length > 0 && (
+            <button
+              className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[#171A1F]/58 px-4 py-2 text-xs font-semibold text-white/80 transition hover:border-white/30 hover:text-white"
+              onClick={() => downloadCsv(filteredApplications)}
+              type="button"
+            >
+              <Download aria-hidden="true" className="h-3.5 w-3.5" />
+              Export CSV
+            </button>
+          )}
+          <span className="rounded-full border border-white/12 bg-[#171A1F]/58 px-4 py-2 font-mono text-xs text-white/72">
+            {applications.length} record{applications.length === 1 ? "" : "s"}
+          </span>
+        </div>
       </div>
 
       {!tableReady && (
@@ -462,4 +475,15 @@ function getApplicationDraft(
     status: application.status,
     ...overrides[application.id],
   };
+}
+
+// Exports what the filters show, so a search narrows the file too.
+function downloadCsv(applications: ManagedApplication[]) {
+  const blob = new Blob([applicationsToCsv(applications)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = exportFileName(new Date());
+  link.click();
+  URL.revokeObjectURL(url);
 }
