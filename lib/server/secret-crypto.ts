@@ -2,6 +2,8 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
 
 const algorithm = "aes-256-gcm";
+// GCM accepts tags as short as 4 bytes unless the length is pinned.
+const authTagLength = 16;
 
 function getEncryptionKey() {
   const secret = process.env.AI_KEY_ENCRYPTION_SECRET;
@@ -20,7 +22,7 @@ function getEncryptionKey() {
 
 export function encryptSecret(value: string) {
   const iv = randomBytes(12);
-  const cipher = createCipheriv(algorithm, getEncryptionKey(), iv);
+  const cipher = createCipheriv(algorithm, getEncryptionKey(), iv, { authTagLength });
   const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
   const authTag = cipher.getAuthTag();
 
@@ -38,6 +40,7 @@ export function decryptSecret(payload: string) {
     algorithm,
     getEncryptionKey(),
     Buffer.from(ivValue, "base64url"),
+    { authTagLength },
   );
   decipher.setAuthTag(Buffer.from(authTagValue, "base64url"));
 
