@@ -5,6 +5,7 @@ import {
   ChartNoAxesCombined,
   FileCheck2,
   KeyRound,
+  MessageSquareText,
   SlidersHorizontal,
   Timer,
   UserRound,
@@ -27,7 +28,7 @@ export const navItems: Array<{ label: string; icon: LucideIcon; module: Dashboar
   { label: "Work Hours", icon: Timer, module: "work-hours" },
   { label: "Skill Gap", icon: ChartNoAxesCombined, module: "skill-gap" },
   { label: "CV Check", icon: FileCheck2, module: "cv-check" },
-  { label: "Assistant", icon: FileCheck2, module: "assistant" },
+  { label: "Assistant", icon: MessageSquareText, module: "assistant" },
   { label: "AI Insights", icon: KeyRound, module: "ai-insights" },
   { label: "Profile", icon: UserRound, module: "profile" },
 ];
@@ -59,7 +60,6 @@ export function DashboardNavigation({
         return (
           <button
             aria-current={isActive ? "location" : undefined}
-            aria-label={item.label}
             className={
               isMobile
                 ? `shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition focus-visible:bg-white/10 focus-visible:text-white focus-visible:outline-none ${
@@ -76,7 +76,7 @@ export function DashboardNavigation({
             onClick={() => onNavigate(item.module)}
             type="button"
           >
-            {!isMobile && <Icon size={22} strokeWidth={1.8} />}
+            {!isMobile && <Icon aria-hidden="true" size={22} strokeWidth={1.8} />}
             <span>{item.label}</span>
           </button>
         );
