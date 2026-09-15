@@ -11,16 +11,9 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
+import type { DashboardModuleId } from "@/lib/dashboard-module-hash";
 
-export type DashboardModule =
-  | "overview"
-  | "applications"
-  | "work-hours"
-  | "skill-gap"
-  | "cv-check"
-  | "assistant"
-  | "profile"
-  | "ai-insights";
+export type DashboardModule = DashboardModuleId;
 
 export const navItems: Array<{ label: string; icon: LucideIcon; module: DashboardModule }> = [
   { label: "Overview", icon: SlidersHorizontal, module: "overview" },

@@ -2,6 +2,7 @@
 
 import { ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
+import { hashForModule, moduleFromHash } from "@/lib/dashboard-module-hash";
 import { AddApplicationForm } from "@/components/add-application-form";
 import { AiSettingsPanel } from "@/components/ai-settings-panel";
 import {
@@ -120,8 +121,20 @@ export function DashboardShell({
     setGreeting(getTimeGreeting());
   }, []);
 
+  useEffect(() => {
+    // Read the hash after hydration, then follow back/forward between modules.
+    const syncFromHash = () => setActiveModule(moduleFromHash(window.location.hash));
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
+
   function navigateTo(module: DashboardModule) {
     setActiveModule(module);
+    const hash = hashForModule(module);
+    if (window.location.hash !== hash) {
+      window.history.pushState(null, "", hash || window.location.pathname + window.location.search);
+    }
   }
 
   return (
