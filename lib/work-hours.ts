@@ -21,6 +21,14 @@ export type WorkHourStats = {
   status: "compliant" | "warning" | "over-limit";
 };
 
+// A half day under the student work rules is at most 4 hours. A record
+// marked "half" with more hours still uses a full day of the allowance.
+export const halfDayMaxHours = 4;
+
+export function effectiveDayType(log: Pick<WorkHourLog, "day_type" | "hours">): WorkHourLog["day_type"] {
+  return log.day_type === "half" && Number(log.hours) > halfDayMaxHours ? "full" : log.day_type;
+}
+
 export function getIsoWeekRange(date = new Date()) {
   const anchor = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
   const day = anchor.getUTCDay() || 7;
@@ -53,8 +61,8 @@ export function calculateWorkHourStats(logs: WorkHourLog[], date = new Date()): 
     (log) => log.work_date >= year.start && log.work_date <= year.end,
   );
   const weeklyHours = sum(logsThisWeek.map((log) => Number(log.hours)));
-  const yearlyFullDays = logsThisYear.filter((log) => log.day_type === "full").length;
-  const yearlyHalfDays = logsThisYear.filter((log) => log.day_type === "half").length;
+  const yearlyFullDays = logsThisYear.filter((log) => effectiveDayType(log) === "full").length;
+  const yearlyHalfDays = logsThisYear.length - yearlyFullDays;
   const yearlyEquivalentDays = Number((yearlyFullDays + yearlyHalfDays / 2).toFixed(1));
   const weeklyLimit = 20;
   const yearlyEquivalentDayLimit = 140;
