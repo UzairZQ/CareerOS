@@ -9,7 +9,13 @@ import {
   workHourLogSchema,
 } from "@/lib/dashboard-validation";
 import { createClient } from "@/lib/supabase/browser";
-import { calculateWorkHourStats, getIsoWeekRange, type WorkHourLog } from "@/lib/work-hours";
+import {
+  calculateWorkHourStats,
+  effectiveDayType,
+  getIsoWeekRange,
+  halfDayMaxHours,
+  type WorkHourLog,
+} from "@/lib/work-hours";
 
 type WorkHoursPermitProps = {
   logs: WorkHourLog[];
@@ -161,7 +167,8 @@ export function WorkHoursPermit({ logs, tableReady = true, userId }: WorkHoursPe
               </div>
               <p className="font-serif text-2xl leading-none">{Number(log.hours)}h</p>
               <p className="mt-1 truncate text-xs text-white/68">
-                {log.employer || "Employer not set"} · {log.day_type}
+                {log.employer || "Employer not set"} · {effectiveDayType(log)}
+                {effectiveDayType(log) !== log.day_type && " (over 4h)"}
               </p>
             </div>
           ))
@@ -223,7 +230,7 @@ export function WorkHoursPermit({ logs, tableReady = true, userId }: WorkHoursPe
             <span className="mb-2 block text-sm font-medium text-white/84">Allowance day type</span>
             <select className="dashboard-input w-full" defaultValue="full" name="day_type">
               <option value="full">Full day</option>
-              <option value="half">Half day</option>
+              <option value="half">Half day (up to {halfDayMaxHours}h)</option>
             </select>
           </label>
           <label className="block md:col-span-2">
