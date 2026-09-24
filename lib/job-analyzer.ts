@@ -25,6 +25,10 @@ const skillDictionary: Array<Omit<SkillMatch, "requirement" | "hits"> & { aliase
   { skill: "English", category: "language", aliases: ["english", "englisch"] },
 ];
 
+export function skillAliases(skill: string) {
+  return skillDictionary.find((entry) => entry.skill === skill)?.aliases ?? [skill.toLowerCase()];
+}
+
 const requiredSignals = [
   "required",
   "must have",

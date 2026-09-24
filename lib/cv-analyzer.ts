@@ -1,6 +1,6 @@
 import type { CvCheck } from "@/lib/analyzer-types";
 import { countMatches, unique } from "@/lib/analyzer-utils";
-import { analyzeJobDescription } from "@/lib/job-analyzer";
+import { analyzeJobDescription, skillAliases } from "@/lib/job-analyzer";
 
 export function analyzeCvText(cvText: string, jobDescription: string): CvCheck {
   const normalizedCv = cvText.trim();
@@ -8,7 +8,7 @@ export function analyzeCvText(cvText: string, jobDescription: string): CvCheck {
   const jdAnalysis = analyzeJobDescription(jobDescription);
   const requestedSkills = [...jdAnalysis.requiredSkills, ...jdAnalysis.niceToHaveSkills];
   const keywordMatches = requestedSkills
-    .filter((skill) => countMatches(cv, [skill.skill.toLowerCase()]) > 0)
+    .filter((skill) => countMatches(cv, skillAliases(skill.skill)) > 0)
     .map((skill) => skill.skill);
   const missingKeywords = requestedSkills
     .filter((skill) => !keywordMatches.includes(skill.skill))

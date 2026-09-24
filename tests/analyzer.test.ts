@@ -98,4 +98,14 @@ describe("CV check and assistant", () => {
     expect(suggestions.evidenceBackedSkills).not.toContain("PostgreSQL");
     expect(suggestions.proofWarnings.join(" ")).toContain("PostgreSQL");
   });
+
+  it("credits a CV that names a skill by one of its aliases", () => {
+    const check = analyzeCvText(
+      "Skills: ReactJS, Tailwind, Postgres. Projects: built and deployed a dashboard.",
+      "Required: React, Tailwind CSS, PostgreSQL.",
+    );
+
+    expect(check.keywordMatches).toEqual(expect.arrayContaining(["React", "Tailwind CSS", "PostgreSQL"]));
+    expect(check.missingKeywords).not.toContain("Tailwind CSS");
+  });
 });
