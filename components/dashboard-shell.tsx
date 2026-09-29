@@ -3,6 +3,7 @@
 import { ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { hashForModule, moduleFromHash } from "@/lib/dashboard-module-hash";
+import { FollowUpReminders } from "@/components/follow-up-reminders";
 import { AddApplicationForm } from "@/components/add-application-form";
 import { AiSettingsPanel } from "@/components/ai-settings-panel";
 import {
@@ -193,6 +194,7 @@ export function DashboardShell({
 
             {activeModule === "applications" && (
               <section className="space-y-5">
+                <FollowUpReminders applications={applications} />
                 <AddApplicationForm userId={userId} />
                 <ApplicationManagementPanel
                   applications={applications.map(
