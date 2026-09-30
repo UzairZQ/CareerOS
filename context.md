@@ -679,8 +679,8 @@ Recommended next implementation order:
    - better loading states
    - accessibility pass
    - responsive screenshots across desktop/tablet/mobile
-6. Improve module navigation with active-section highlighting if/when a client-side dashboard shell is introduced.
-7. Add export or portfolio-demo seed flow if useful for presenting the project.
+6. Done: the open module is kept in the URL hash, so reloads and back/forward keep the place.
+7. Done: CSV export of applications. A portfolio-demo seed flow is still open.
 
 ## What Future Codex Should Remember
 
