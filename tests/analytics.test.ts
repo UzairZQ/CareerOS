@@ -82,4 +82,20 @@ describe("dashboard analytics", () => {
     expect(withProof.cvReadyEvidenceCount).toBe(1);
     expect(withProof.evidenceCoverage).toBe(100);
   });
+
+  it("skips rejected and offer applications when picking the next follow-up", () => {
+    const base = { job_description: null, role: "Working Student" };
+    const analytics = calculateDashboardAnalytics({
+      applications: [
+        { ...base, company: "Rejected AG", follow_up_date: "2026-11-03", id: "r", status: "rejected" },
+        { ...base, company: "Offer GmbH", follow_up_date: "2026-11-04", id: "o", status: "offer" },
+        { ...base, company: "Open GmbH", follow_up_date: "2026-11-06", id: "a", status: "applied" },
+      ],
+      evidence: [],
+      today: new Date("2026-11-02T12:00:00.000Z"),
+    });
+
+    expect(analytics.nextFollowUpCompany).toBe("Open GmbH");
+    expect(analytics.nextFollowUpLabel).toBe("4 days");
+  });
 });

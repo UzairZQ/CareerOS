@@ -1,4 +1,5 @@
 import { analyzeJobDescription } from "@/lib/careeros-analyzer";
+import { daysBetween } from "@/lib/follow-ups";
 
 export type DashboardApplicationAnalyticsInput = {
   id: string;
@@ -97,7 +98,14 @@ export function calculateDashboardAnalytics({
 function getNextFollowUp(applications: DashboardApplicationAnalyticsInput[], today: Date) {
   const todayIso = today.toISOString().slice(0, 10);
   const next = applications
-    .filter((application) => application.follow_up_date && application.follow_up_date >= todayIso)
+    .filter(
+      (application) =>
+        application.follow_up_date &&
+        application.follow_up_date >= todayIso &&
+        // A rejected or accepted application has nothing left to follow up.
+        application.status !== "rejected" &&
+        application.status !== "offer",
+    )
     .sort((a, b) => String(a.follow_up_date).localeCompare(String(b.follow_up_date)))[0];
 
   if (!next?.follow_up_date) {
@@ -109,12 +117,6 @@ function getNextFollowUp(applications: DashboardApplicationAnalyticsInput[], tod
     label: days === 0 ? "Today" : days === 1 ? "1 day" : `${days} days`,
     company: next.company,
   };
-}
-
-function daysBetween(startIso: string, endIso: string) {
-  const start = new Date(`${startIso}T00:00:00.000Z`).getTime();
-  const end = new Date(`${endIso}T00:00:00.000Z`).getTime();
-  return Math.max(0, Math.round((end - start) / 86_400_000));
 }
 
 function topCounts(values: string[], limit: number) {
