@@ -59,10 +59,10 @@ export function calculateDashboardAnalytics({
       item.confidence !== "learning",
   );
   const requestedSkillSet = new Set(unique(requestedSkills));
+  // Evidence skills are typed by hand; match them to the JD names case-insensitively.
+  const cvReadyKeys = new Set(cvReadyEvidence.map((item) => item.skill.trim().toLowerCase()));
   const evidencedSkills = new Set(
-    cvReadyEvidence
-      .map((item) => item.skill)
-      .filter((skill) => requestedSkillSet.has(skill)),
+    [...requestedSkillSet].filter((skill) => cvReadyKeys.has(skill.toLowerCase())),
   );
   const missingSkills = requestedSkills.filter((skill) => !evidencedSkills.has(skill));
   const respondedApplications = applications.filter((application) =>

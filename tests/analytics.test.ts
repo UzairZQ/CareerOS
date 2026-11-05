@@ -98,4 +98,32 @@ describe("dashboard analytics", () => {
     expect(analytics.nextFollowUpCompany).toBe("Open GmbH");
     expect(analytics.nextFollowUpLabel).toBe("4 days");
   });
+
+  it("counts hand-typed evidence for a JD skill regardless of case", () => {
+    const analytics = calculateDashboardAnalytics({
+      applications: [
+        {
+          company: "Example GmbH",
+          follow_up_date: null,
+          id: "a",
+          job_description: "Requirements: React and TypeScript are required.",
+          role: "Frontend Working Student",
+          status: "applied",
+        },
+      ],
+      evidence: [
+        {
+          application_id: "a",
+          confidence: "direct",
+          evidence_summary: "Built the CareerOS dashboard",
+          proof_url: "https://github.com/example/repo",
+          skill: " react ",
+        },
+      ],
+      today: new Date("2026-11-05T12:00:00.000Z"),
+    });
+
+    expect(analytics.evidenceCoverage).toBe(50);
+    expect(analytics.mostMissingSkills.map((item) => item.skill)).toEqual(["TypeScript"]);
+  });
 });
