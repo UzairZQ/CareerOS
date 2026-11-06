@@ -108,4 +108,11 @@ describe("CV check and assistant", () => {
     expect(check.keywordMatches).toEqual(expect.arrayContaining(["React", "Tailwind CSS", "PostgreSQL"]));
     expect(check.missingKeywords).not.toContain("Tailwind CSS");
   });
+
+  it("does not read international or internal as an internship", () => {
+    expect(analyzeJobDescription("Join our international team on internal tools with React.").roleType).toBe(
+      "Frontend development",
+    );
+    expect(analyzeJobDescription("Software engineering intern for six months.").roleType).toBe("Internship");
+  });
 });
