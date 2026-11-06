@@ -115,4 +115,10 @@ describe("CV check and assistant", () => {
     );
     expect(analyzeJobDescription("Software engineering intern for six months.").roleType).toBe("Internship");
   });
+
+  it("recognises German role words", () => {
+    expect(analyzeJobDescription("Werkstudentin Softwareentwicklung (m/w/d)").roleType).toBe("Working student");
+    expect(analyzeJobDescription("Praktikum im Bereich Webentwicklung").roleType).toBe("Internship");
+    expect(analyzeJobDescription("Praktikant (m/w/d) Data").roleType).toBe("Internship");
+  });
 });

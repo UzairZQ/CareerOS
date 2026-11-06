@@ -138,9 +138,10 @@ function extractLanguageLevel(text: string, language: "German" | "English") {
 }
 
 function classifyRoleType(text: string) {
-  if (text.includes("working student")) return "Working student";
+  // German ads say Werkstudent(in) and Praktikum / Praktikant(in).
+  if (text.includes("working student") || text.includes("werkstudent")) return "Working student";
   // Word boundaries: "international" and "internal" are not internships.
-  if (/\b(?:intern|internship|interns)\b/.test(text)) return "Internship";
+  if (/\b(?:intern|internship|interns)\b/.test(text) || /praktik(?:um|ant)/.test(text)) return "Internship";
   if (text.includes("frontend") || text.includes("react")) return "Frontend development";
   if (text.includes("full stack") || text.includes("fullstack")) return "Full-stack development";
   if (text.includes("data analyst") || text.includes("analytics")) return "Data analytics";
