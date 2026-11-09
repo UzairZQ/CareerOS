@@ -121,4 +121,16 @@ describe("CV check and assistant", () => {
     expect(analyzeJobDescription("Praktikum im Bereich Webentwicklung").roleType).toBe("Internship");
     expect(analyzeJobDescription("Praktikant (m/w/d) Data").roleType).toBe("Internship");
   });
+
+  it.each([
+    ["Fluent German (B2) and English", "German B2"],
+    ["German: C1 required", "German C1"],
+    ["Sehr gute Deutschkenntnisse auf C1-Niveau", "German C1"],
+    ["B2 level German is a plus", "German B2"],
+    ["German level B1", "German B1"],
+    ["German speakers welcome", "German"],
+    ["English, B2 German", "English"],
+  ])("reads the language level in %j", (jd, expected) => {
+    expect(analyzeJobDescription(jd).languageRequirements).toContain(expected);
+  });
 });

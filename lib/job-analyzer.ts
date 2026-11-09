@@ -128,13 +128,17 @@ function classifyRequirement(text: string, aliases: string[]) {
 }
 
 function extractLanguageLevel(text: string, language: "German" | "English") {
-  const languagePattern =
-    language === "German"
-      ? /(?:german|deutsch)\s*(?:level\s*)?\b(a1|a2|b1|b2|c1|c2)\b|\b(a1|a2|b1|b2|c1|c2)\b\s*(?:level\s*)?(?:german|deutsch)/i
-      : /(?:english|englisch)\s*(?:level\s*)?\b(a1|a2|b1|b2|c1|c2)\b|\b(a1|a2|b1|b2|c1|c2)\b\s*(?:level\s*)?(?:english|englisch)/i;
+  // Allows a word ending and a short gap of punctuation or filler, so
+  // "German (B2)", "German: C1", "Deutschkenntnisse auf C1-Niveau" and
+  // "B2 level German" all read. No commas, so the level of the next
+  // language in a list ("English, B2 German") is not borrowed.
+  const name = language === "German" ? "(?:german|deutsch)" : "(?:english|englisch)";
+  const level = "\\b(a1|a2|b1|b2|c1|c2)\\b";
+  const gap = "[a-zäöüß]*[\\s:(–-]*(?:level\\s*|auf\\s*|at\\s*)?";
+  const languagePattern = new RegExp(`${name}${gap}${level}|${level}[\\s-]*(?:level\\s*|niveau\\s*)?${name}`, "i");
   const levelMatch = text.match(languagePattern);
-  const level = levelMatch?.[1] ?? levelMatch?.[2];
-  return level ? `${language} ${level.toUpperCase()}` : language;
+  const found = levelMatch?.[1] ?? levelMatch?.[2];
+  return found ? `${language} ${found.toUpperCase()}` : language;
 }
 
 function classifyRoleType(text: string) {
