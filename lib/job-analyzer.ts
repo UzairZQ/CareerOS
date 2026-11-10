@@ -29,6 +29,16 @@ export function skillAliases(skill: string) {
   return skillDictionary.find((entry) => entry.skill === skill)?.aliases ?? [skill.toLowerCase()];
 }
 
+// One English display name per city, whichever spelling the ad uses.
+const cities = [
+  { city: "Berlin", names: ["berlin"] },
+  { city: "Frankfurt", names: ["frankfurt"] },
+  { city: "Munich", names: ["munich", "münchen", "muenchen"] },
+  { city: "Hamburg", names: ["hamburg"] },
+  { city: "Cologne", names: ["cologne", "köln", "koeln"] },
+  { city: "Stuttgart", names: ["stuttgart"] },
+];
+
 const requiredSignals = [
   "required",
   "must have",
@@ -76,11 +86,9 @@ export function analyzeJobDescription(jobDescription: string): JobAnalysis {
   ]);
 
   const locationSignals = unique([
-    ...["berlin", "frankfurt", "munich", "münchen", "hamburg", "cologne", "köln", "stuttgart"].filter(
-      (city) => text.includes(city),
-    ),
+    ...cities.filter(({ names }) => names.some((name) => text.includes(name))).map(({ city }) => city),
     text.includes("germany") || text.includes("deutschland") ? "Germany" : "",
-  ]).map((signal) => signal.charAt(0).toUpperCase() + signal.slice(1));
+  ]);
 
   const workMode = text.includes("hybrid")
     ? "Hybrid"

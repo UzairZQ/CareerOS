@@ -133,4 +133,9 @@ describe("CV check and assistant", () => {
   ])("reads the language level in %j", (jd, expected) => {
     expect(analyzeJobDescription(jd).languageRequirements).toContain(expected);
   });
+
+  it("names each city once, in English, whatever the spelling", () => {
+    expect(analyzeJobDescription("Hybrid in München (Munich), Germany").locationSignals).toEqual(["Munich", "Germany"]);
+    expect(analyzeJobDescription("Standort: Köln").locationSignals).toEqual(["Cologne"]);
+  });
 });
